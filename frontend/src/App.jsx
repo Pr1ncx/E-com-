@@ -65,6 +65,8 @@ function StorefrontShell() {
       lerp: 0.1,
       smoothWheel: true,
       wheelMultiplier: 1.0,
+      allowNestedScroll: true,
+      prevent: (node) => Boolean(node.closest?.('[data-lenis-prevent]')),
     });
     lenisRef.current = lenis;
 
@@ -91,19 +93,28 @@ function StorefrontShell() {
   }, [activeProduct, isCheckoutOpen, isOrderHistoryOpen]);
 
   const handleNavigateSection = useCallback((selector) => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(selector, { duration: 1.15 });
-    } else {
-      const target = document.querySelector(selector);
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
-    }
+    setActiveProduct(null);
+    requestAnimationFrame(() => {
+      if (lenisRef.current) {
+        lenisRef.current.start();
+        lenisRef.current.scrollTo(selector, { duration: 1.05, force: true });
+      } else {
+        const target = document.querySelector(selector);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
   }, []);
+
+  const handleGoHome = useCallback(() => {
+    handleNavigateSection('#view-hero');
+  }, [handleNavigateSection]);
 
   return (
     <div className="min-h-screen bg-white text-[#0d1943] selection:bg-[#1226aa]/15 selection:text-[#0d1943]">
       <FloatingNav
         onNavigateSection={handleNavigateSection}
         onOpenOrderHistory={() => setIsOrderHistoryOpen(true)}
+        isPdpOpen={Boolean(activeProduct)}
       />
 
       <main id="main-scroll">
@@ -135,6 +146,7 @@ function StorefrontShell() {
         allProducts={products}
         onSelectProduct={setActiveProduct}
         onClose={() => setActiveProduct(null)}
+        onGoHome={handleGoHome}
       />
 
       {/* View 5: Slide-Out Cart Drawer */}

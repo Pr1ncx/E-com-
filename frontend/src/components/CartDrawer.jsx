@@ -65,6 +65,7 @@ export default function CartDrawer({ onOpenCheckout }) {
       {/* Slide-out Basket Drawer */}
       <aside
         aria-label="Shopping cart drawer"
+        data-lenis-prevent
         className={`fixed top-0 right-0 w-full max-w-[440px] h-screen bg-white border-l border-zinc-200 shadow-2xl z-[960] flex flex-col transition-transform duration-500 ease-out ${
           isBagOpen ? 'translate-x-0' : 'translate-x-full'
         }`}

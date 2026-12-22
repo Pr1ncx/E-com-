@@ -3,13 +3,25 @@ import gsap from 'gsap';
 import { useBag } from '../context/BagContext';
 import { assetUrl } from '../utils/apiClient';
 
-export default function ArchivalPDP({ product, allProducts, onSelectProduct, onClose }) {
+function isLightHex(hex) {
+  if (!hex || typeof hex !== 'string') return false;
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.72;
+}
+
+export default function ArchivalPDP({ product, allProducts, onSelectProduct, onClose, onGoHome }) {
   const { addToBag, setIsBagOpen } = useBag();
   const [imageMode, setImageMode] = useState(0); // 0 = Garment Cutout, 1 = Tag / Detail Closeup
   const [quantity, setQuantity] = useState(1);
   const stageImgRef = useRef(null);
   const textBlockRef = useRef(null);
   const wrapperRef = useRef(null);
+  const rightPaneRef = useRef(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const isOpen = Boolean(product);
@@ -17,6 +29,9 @@ export default function ArchivalPDP({ product, allProducts, onSelectProduct, onC
   useEffect(() => {
     setImageMode(0);
     setQuantity(1);
+    if (rightPaneRef.current) {
+      rightPaneRef.current.scrollTop = 0;
+    }
   }, [product?.id]);
 
   useEffect(() => {
@@ -61,6 +76,11 @@ export default function ArchivalPDP({ product, allProducts, onSelectProduct, onC
       ? product.lifestyleImg
       : product.cutoutImg || product.image
   );
+
+  const leftCircleColor = product.emblemLeft || '#1226aa';
+  const rightCircleColor = product.emblemRight || '#0d1943';
+  const leftTextColor = isLightHex(leftCircleColor) ? '#0d1943' : '#ffffff';
+  const rightTextColor = isLightHex(rightCircleColor) ? '#0d1943' : '#ffffff';
 
   const handleToggleView = () => {
     if (!stageImgRef.current) {
@@ -110,6 +130,7 @@ export default function ArchivalPDP({ product, allProducts, onSelectProduct, onC
       ref={wrapperRef}
       id="view-pdp"
       className="pdp open"
+      data-lenis-prevent
       aria-label={`${product.title} Archival Details`}
     >
       {/* Left Sticky Colored Visual Stage */}
@@ -119,26 +140,26 @@ export default function ArchivalPDP({ product, allProducts, onSelectProduct, onC
       >
         <div className="pdp__emblem">
           <svg viewBox="0 0 74 38" width="74" height="38">
-            <circle cx="20" cy="19" r="18" fill={product.emblemLeft || '#1226aa'} opacity="0.92" />
+            <circle cx="20" cy="19" r="18" fill={leftCircleColor} opacity="0.95" />
             <text
               x="20"
               y="23"
               textAnchor="middle"
               fontSize="10"
               fontWeight="900"
-              fill="#ffffff"
+              fill={leftTextColor}
               fontFamily="'Syne', sans-serif"
             >
               TD
             </text>
-            <circle cx="53" cy="19" r="18" fill={product.emblemRight || '#0d1943'} />
+            <circle cx="53" cy="19" r="18" fill={rightCircleColor} />
             <text
               x="53"
               y="23"
               textAnchor="middle"
               fontSize="9"
               fontWeight="900"
-              fill="#ffffff"
+              fill={rightTextColor}
               fontFamily="'Syne', sans-serif"
             >
               2026
@@ -191,7 +212,27 @@ export default function ArchivalPDP({ product, allProducts, onSelectProduct, onC
       </div>
 
       {/* Right Scrollable Archival Spec Sheet */}
-      <div className="pdp__right">
+      <div className="pdp__right" ref={rightPaneRef} data-lenis-prevent>
+        {/* Persistent Top Action Bar inside PDP */}
+        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-zinc-200 px-6 md:px-12 py-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-zinc-200 hover:border-[#0d1943] text-xs font-bold uppercase tracking-wider text-[#0d1943] transition-colors"
+            >
+              ← Back to Collection
+            </button>
+            <button
+              type="button"
+              onClick={onGoHome || onClose}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-100 hover:bg-[#1226aa] hover:text-white text-xs font-bold uppercase tracking-wider text-[#0d1943] transition-colors"
+            >
+              Home
+            </button>
+          </div>
+        </div>
+
         <div className="pdp__well">
           <div ref={textBlockRef}>
             <div className="flex flex-wrap items-center gap-2.5 mb-5">
@@ -352,9 +393,14 @@ export default function ArchivalPDP({ product, allProducts, onSelectProduct, onC
             </details>
           </div>
 
-          <button type="button" onClick={onClose} className="pdp__back">
-            ← Back to collection
-          </button>
+          <div className="flex flex-wrap items-center gap-4 mt-7">
+            <button type="button" onClick={onClose} className="pdp__back !mt-0">
+              ← Back to collection
+            </button>
+            <button type="button" onClick={onGoHome || onClose} className="pdp__back !mt-0">
+              ↑ Back to Home
+            </button>
+          </div>
         </div>
       </div>
     </section>

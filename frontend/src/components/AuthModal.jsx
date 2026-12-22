@@ -92,7 +92,10 @@ export default function AuthModal() {
   };
 
   return (
-    <div className="fixed inset-0 bg-[#0d1943]/75 backdrop-blur-xs z-[980] flex justify-center items-center p-4">
+    <div
+      data-lenis-prevent
+      className="fixed inset-0 bg-[#0d1943]/75 backdrop-blur-xs z-[980] flex justify-center items-center p-4"
+    >
       <div className="absolute inset-0" onClick={handleClose} />
 
       <div className="bg-white border border-zinc-200 shadow-2xl rounded-2xl w-full max-w-[420px] overflow-hidden relative z-10 p-6 md:p-8">

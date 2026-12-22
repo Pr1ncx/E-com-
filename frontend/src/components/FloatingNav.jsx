@@ -2,7 +2,7 @@ import React from 'react';
 import { useBag } from '../context/BagContext';
 import { useAuth } from '../context/AuthContext';
 
-export default function FloatingNav({ onNavigateSection, onOpenOrderHistory }) {
+export default function FloatingNav({ onNavigateSection, onOpenOrderHistory, isPdpOpen }) {
   const { getItemsCount, setIsBagOpen } = useBag();
   const { currentUser, logoutUser, setIsAuthModalOpen } = useAuth();
   const count = getItemsCount();
@@ -10,22 +10,34 @@ export default function FloatingNav({ onNavigateSection, onOpenOrderHistory }) {
   return (
     <div className="floating-nav-wrap" aria-label="Primary navigation and cart">
       <div className="floating-pill">
-        <button
-          type="button"
-          onClick={() => onNavigateSection('#view-collection')}
-          className="hover:text-[#1226aa] transition-colors"
-        >
-          Rack
-        </button>
-        <span className="text-zinc-300">|</span>
-        <button
-          type="button"
-          onClick={() => onNavigateSection('#archive-catalog')}
-          className="hover:text-[#1226aa] transition-colors"
-        >
-          Archive
-        </button>
-        <span className="text-zinc-300">|</span>
+        {!isPdpOpen && (
+          <>
+            <button
+              type="button"
+              onClick={() => onNavigateSection('#view-hero')}
+              className="hover:text-[#1226aa] transition-colors"
+            >
+              Home
+            </button>
+            <span className="text-zinc-300">|</span>
+            <button
+              type="button"
+              onClick={() => onNavigateSection('#view-collection')}
+              className="hover:text-[#1226aa] transition-colors"
+            >
+              Rack
+            </button>
+            <span className="text-zinc-300">|</span>
+            <button
+              type="button"
+              onClick={() => onNavigateSection('#archive-catalog')}
+              className="hover:text-[#1226aa] transition-colors"
+            >
+              Archive
+            </button>
+            <span className="text-zinc-300">|</span>
+          </>
+        )}
         {currentUser ? (
           <div className="flex items-center gap-2">
             <button
