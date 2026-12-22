@@ -1,7 +1,7 @@
 {
-  "name": "maison-aurelia-backend",
+  "name": "thrift-dakaits-backend",
   "version": "1.0.0",
-  "description": "Bespoke backend for Maison Aurelia luxury allocation requests and membership management",
+  "description": "Backend API for Thrift Dakaits — archival streetwear and vintage e-commerce",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -10,10 +10,12 @@
   "keywords": [
     "express",
     "node",
-    "luxury",
+    "streetwear",
+    "vintage",
+    "thrift",
     "ecommerce"
   ],
-  "author": "Maison Aurelia",
+  "author": "Thrift Dakaits",
   "license": "ISC",
   "dependencies": {
     "cors": "^2.8.5",

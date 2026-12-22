@@ -6,9 +6,8 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
-  // Load user from localStorage
   useEffect(() => {
-    const savedUser = localStorage.getItem('aurastore_session_user');
+    const savedUser = localStorage.getItem('thrift_dakaits_session_user');
     if (savedUser) {
       try {
         setCurrentUser(JSON.parse(savedUser));
@@ -20,12 +19,12 @@ export function AuthProvider({ children }) {
 
   const loginUser = (userData) => {
     setCurrentUser(userData);
-    localStorage.setItem('aurastore_session_user', JSON.stringify(userData));
+    localStorage.setItem('thrift_dakaits_session_user', JSON.stringify(userData));
   };
 
   const logoutUser = () => {
     setCurrentUser(null);
-    localStorage.removeItem('aurastore_session_user');
+    localStorage.removeItem('thrift_dakaits_session_user');
   };
 
   useEffect(() => {

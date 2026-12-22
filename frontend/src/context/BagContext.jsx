@@ -8,9 +8,8 @@ export function BagProvider({ children }) {
   const [couponCode, setCouponCode] = useState('');
   const [discountPercent, setDiscountPercent] = useState(0);
 
-  // Load cart from localStorage
   useEffect(() => {
-    const savedBag = localStorage.getItem('shopify_cart_bag_inr');
+    const savedBag = localStorage.getItem('thrift_dakaits_bag_usd');
     if (savedBag) {
       try {
         setBagItems(JSON.parse(savedBag));
@@ -20,9 +19,8 @@ export function BagProvider({ children }) {
     }
   }, []);
 
-  // Save cart to localStorage
   useEffect(() => {
-    localStorage.setItem('shopify_cart_bag_inr', JSON.stringify(bagItems));
+    localStorage.setItem('thrift_dakaits_bag_usd', JSON.stringify(bagItems));
   }, [bagItems]);
 
   const addToBag = (product, quantity = 1) => {
@@ -67,16 +65,16 @@ export function BagProvider({ children }) {
 
   const applyCoupon = (code) => {
     const upperCode = code.toUpperCase().trim();
-    if (upperCode === 'SUMMER10') {
-      setCouponCode('SUMMER10');
+    if (upperCode === 'ARCHIVE10') {
+      setCouponCode('ARCHIVE10');
       setDiscountPercent(10);
-      return { success: true, message: 'SUMMER10 coupon applied (10% discount)' };
-    } else if (upperCode === 'VIP20') {
-      setCouponCode('VIP20');
+      return { success: true, message: 'ARCHIVE10 applied — 10% archival drop discount!' };
+    } else if (upperCode === 'DAKAITS20') {
+      setCouponCode('DAKAITS20');
       setDiscountPercent(20);
-      return { success: true, message: 'VIP20 coupon applied (20% discount)' };
+      return { success: true, message: 'DAKAITS20 applied — 20% VIP collector discount!' };
     }
-    return { success: false, message: 'Invalid coupon code' };
+    return { success: false, message: 'Invalid promo code. Try ARCHIVE10 or DAKAITS20.' };
   };
 
   const removeCoupon = () => {
@@ -85,25 +83,25 @@ export function BagProvider({ children }) {
   };
 
   const getSubtotal = () => {
-    return bagItems.reduce((acc, item) => acc + item.priceVal * item.quantity, 0);
+    return bagItems.reduce((acc, item) => acc + Number(item.priceVal || 0) * item.quantity, 0);
   };
 
   const getDiscountAmount = () => {
-    return Math.round((getSubtotal() * discountPercent) / 100);
+    return Number(((getSubtotal() * discountPercent) / 100).toFixed(2));
   };
 
   const getShipping = () => {
     const subtotal = getSubtotal();
     if (subtotal === 0) return 0;
-    return subtotal >= 1500 ? 0 : 99; // Free shipping over ₹1,500, otherwise ₹99
+    return subtotal >= 150 ? 0 : 12; // Free shipping over $150, otherwise $12
   };
 
   const getTax = () => {
-    return Math.round((getSubtotal() - getDiscountAmount()) * 0.18); // 18% GST in India
+    return Number(((getSubtotal() - getDiscountAmount()) * 0.08).toFixed(2));
   };
 
   const getTotal = () => {
-    return getSubtotal() - getDiscountAmount() + getShipping() + getTax();
+    return Number((getSubtotal() - getDiscountAmount() + getShipping() + getTax()).toFixed(2));
   };
 
   const getItemsCount = () => {
